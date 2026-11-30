@@ -1,0 +1,82 @@
+[
+ {
+  "name": "crowd_m0",
+  "female": false,
+  "girth": 1.155,
+  "stature": 1.722,
+  "head_scale": 0.9726,
+  "neck": 0.0602
+ },
+ {
+  "name": "crowd_m1",
+  "female": false,
+  "girth": 0.963,
+  "stature": 1.61,
+  "head_scale": 0.975,
+  "neck": 0.055
+ },
+ {
+  "name": "crowd_m2",
+  "female": false,
+  "girth": 1.399,
+  "stature": 1.62,
+  "head_scale": 1.0094,
+  "neck": 0.0631
+ },
+ {
+  "name": "crowd_m3",
+  "female": false,
+  "girth": 0.835,
+  "stature": 1.554,
+  "head_scale": 0.9888,
+  "neck": 0.0507
+ },
+ {
+  "name": "crowd_m4",
+  "female": false,
+  "girth": 1.247,
+  "stature": 1.669,
+  "head_scale": 1.0206,
+  "neck": 0.0577
+ },
+ {
+  "name": "crowd_f0",
+  "female": true,
+  "girth": 1.276,
+  "stature": 1.485,
+  "head_scale": 0.9478,
+  "neck": 0.0534
+ },
+ {
+  "name": "crowd_f1",
+  "female": true,
+  "girth": 1.022,
+  "stature": 1.504,
+  "head_scale": 0.965,
+  "neck": 0.0503
+ },
+ {
+  "name": "crowd_f2",
+  "female": true,
+  "girth": 1.464,
+  "stature": 1.538,
+  "head_scale": 0.9411,
+  "neck": 0.0586
+ },
+ {
+  "name": "crowd_f3",
+  "female": true,
+  "girth": 0.812,
+  "stature": 1.553,
+  "head_scale": 0.948,
+  "neck": 0.0458
+ },
+ {
+  "name": "crowd_f4",
+  "female": true,
+  "girth": 1.071,
+  "stature": 1.473,
+  "head_scale": 0.9435,
+  "neck": 0.0483
+ }
+]

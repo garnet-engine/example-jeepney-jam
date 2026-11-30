@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "name": "Jeepney Jam",
+  "app_id": "org.garnetengine.jeepneyjam",
+  "version": "0.1.0",
+  "executable": "JeepneyJam",
+  "entry": "desktop.cr",
+  "dependencies": [
+    "garnet-engine",
+    "garnet-physics3d",
+    "garnet-audio",
+    "garnet-vector",
+    "garnet-text-harfbuzz",
+    "harfbuzz"
+  ],
+  "assets": {
+    "roots": [
+      "assets"
+    ]
+  },
+  "scenes": {
+    "paths": [],
+    "start": null
+  },
+  "specs": [
+    "spec/cabin_spec.cr",
+    "spec/characters_spec.cr",
+    "spec/drive_spec.cr",
+    "spec/flow_spec.cr",
+    "spec/locations_spec.cr",
+    "spec/planner_spec.cr",
+    "spec/road_spec.cr",
+    "spec/rules_spec.cr",
+    "spec/sounds_spec.cr",
+    "spec/vehicles_spec.cr",
+    "spec/vendors_spec.cr"
+  ],
+  "targets": {
+    "desktop-gl": {
+      "platform": "desktop",
+      "backend": "gl"
+    },
+    "desktop-metal": {
+      "platform": "desktop",
+      "backend": "metal",
+      "dependencies": [
+        "garnet-renderer-metal",
+        "appkit"
+      ],
+      "flags": [
+        "-Dgarnet_metal",
+        "-Djeepney_metal"
+      ]
+    },
+    "ios": {
+      "platform": "ios",
+      "backend": "metal",
+      "entry": "ios.cr",
+      "dependencies": [
+        "garnet-renderer-metal"
+      ],
+      "flags": [
+        "-Djeepney_metal"
+      ],
+      "info_plist": "Info.plist",
+      "host": "../engine/native/ios/host.m",
+      "frameworks": [
+        "GameController",
+        "AVFAudio",
+        "CoreMotion",
+        "QuartzCore",
+        "Metal",
+        "UIKit",
+        "CoreText"
+      ],
+      "link": [
+        "ios_font.m"
+      ]
+    }
+  },
+  "default_target": "desktop-gl"
+}

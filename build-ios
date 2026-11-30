@@ -1,0 +1,110 @@
+#!/bin/bash
+# Builds Jeepney Jam for iOS 18 or later as JeepneyJam.app.
+#   ./build-ios simulator [output]  arm64 iOS Simulator build, ad-hoc signed
+#   ./build-ios device [output]     arm64 iPhone build, signed when JEEPNEY_IOS_IDENTITY is set
+# Output defaults to /tmp/jeepney-jam-ios-<variant>. Set JEEPNEY_IOS_DEBUG=1 for a
+# faster unoptimized Crystal build. bdwgc comes from GARNET_IOS_GC_SOURCE, or v8.2.12
+# is cloned into /tmp/bdwgc-v8.2.12. Device signing: JEEPNEY_IOS_IDENTITY is a codesign
+# identity and JEEPNEY_IOS_PROFILE a .mobileprovision to embed.
+set -euo pipefail
+if [[ "$(uname -s)" != Darwin || $# -lt 1 || ( "$1" != device && "$1" != simulator ) ]]; then
+  echo "Usage on macOS: $0 {device|simulator} [output]" >&2
+  exit 2
+fi
+variant=$1
+cd "$(dirname "$0")"
+here="$(pwd)"
+root="$(cd .. && pwd)"
+mkdir -p "${2:-${TMPDIR:-/tmp}/jeepney-jam-ios-$variant}"
+output="$(cd "${2:-${TMPDIR:-/tmp}/jeepney-jam-ios-$variant}" && pwd)"
+app="$output/JeepneyJam.app"
+work="$output/build"
+mkdir -p "$work"
+
+if [[ $variant == simulator ]]; then
+  sdk=iphonesimulator
+  clang_target=arm64-apple-ios18.0-simulator
+  crystal_target=aarch64-apple-ios18.0-simulator
+  rust_target=aarch64-apple-ios-sim
+  platform=iPhoneSimulator
+else
+  sdk=iphoneos
+  clang_target=arm64-apple-ios18.0
+  crystal_target=aarch64-apple-ios18.0
+  rust_target=aarch64-apple-ios
+  platform=iPhoneOS
+fi
+sysroot="$(xcrun --sdk $sdk --show-sdk-path)"
+cmake_ios=(-DCMAKE_SYSTEM_NAME=iOS "-DCMAKE_OSX_SYSROOT=$sysroot" -DCMAKE_OSX_ARCHITECTURES=arm64
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=18.0 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF)
+
+# Native dependencies, each built once per variant.
+gc_source="${GARNET_IOS_GC_SOURCE:-/tmp/bdwgc-v8.2.12}"
+if [[ ! -f "$gc_source/CMakeLists.txt" ]]; then
+  git -c advice.detachedHead=false clone --quiet --depth 1 --branch v8.2.12 https://github.com/ivmai/bdwgc.git "$gc_source"
+fi
+if [[ ! -f "$work/gc/libgc.a" ]]; then
+  rm -rf "$work/gc"
+  cmake -S "$gc_source" -B "$work/gc" "${cmake_ios[@]}" -DGC_BUILD_SHARED_LIBS=OFF -Denable_large_config=ON \
+    -Dbuild_cord=OFF -Dbuild_tests=OFF -DBUILD_TESTING=OFF -Denable_docs=OFF --no-warn-unused-cli >/dev/null
+  cmake --build "$work/gc" --target gc --parallel 6 >/dev/null
+fi
+if [[ ! -f "$work/audio/libgarnet-audio.a" || "$root/audio/native/bridge.c" -nt "$work/audio/libgarnet-audio.a" ]]; then
+  cmake -S "$root/audio/native" -B "$work/audio" "${cmake_ios[@]}" >/dev/null
+  cmake --build "$work/audio" --parallel 6 >/dev/null
+fi
+if [[ ! -f "$work/physics/libgarnet-physics.a" || "$root/physics/native/bridge.c" -nt "$work/physics/libgarnet-physics.a" ]]; then
+  cmake -S "$root/physics/native" -B "$work/physics" "${cmake_ios[@]}" >/dev/null
+  cmake --build "$work/physics" --parallel 6 >/dev/null
+fi
+rustup target list --installed | grep -qx "$rust_target" || rustup target add "$rust_target"
+IPHONEOS_DEPLOYMENT_TARGET=18.0 cargo build --quiet --locked --release --target "$rust_target" \
+  --manifest-path "$root/physics3d/native/Cargo.toml"
+physics3d="$root/physics3d/native/target/$rust_target/release/libgarnet_physics3d.a"
+
+# The game, cross-compiled to one object file.
+export CRYSTAL_CACHE_DIR="$work/crystal-cache"
+paths="$(env -u CRYSTAL_PATH crystal env CRYSTAL_PATH)"
+stdlib="${paths##*:}"
+path="$paths:$stdlib/lib_c/aarch64-darwin"
+for shard in "$root"/*/src "$root"/ecs/lib/bisect/src; do path="$path:$shard"; done
+export CRYSTAL_PATH="$path"
+profile=(--release)
+[[ -n "${JEEPNEY_IOS_DEBUG:-}" ]] && profile=()
+crystal build "$here/ios.cr" ${profile[@]+"${profile[@]}"} --cross-compile --target "$crystal_target" \
+  -Ddarwin -Dunix -Dios -o "$work/jeepney-ios"
+
+# Link with the engine's UIKit host and the Core Text font bridge.
+rm -rf "$app"
+mkdir -p "$app/characters"
+xcrun --sdk $sdk clang -target $clang_target -fobjc-arc -isysroot "$sysroot" \
+  "$work/jeepney-ios.o" "$root/engine/native/ios/host.m" "$here/ios_font.m" \
+  "$work/gc/libgc.a" "$work/audio/libgarnet-audio.a" \
+  "$work/physics/libgarnet-physics.a" "$work/physics/vendor/box2d/src/libbox2d.a" "$physics3d" \
+  -framework UIKit -framework QuartzCore -framework Metal -framework Foundation -framework CoreGraphics \
+  -framework CoreText -framework CoreMotion -framework GameController -framework AVFAudio -framework AVFoundation \
+  -framework AudioToolbox -framework CoreAudio -liconv -lz -lc++ -o "$app/JeepneyJam"
+cp "$here/Info.plist" "$app/Info.plist"
+plutil -replace CFBundleSupportedPlatforms -json "[\"$platform\"]" "$app/Info.plist"
+plutil -lint "$app/Info.plist" >/dev/null
+cp "$here"/assets/characters/*.glb "$here"/assets/characters/*.json "$app/characters/"
+for atlas in "$here"/assets/characters/*.png; do if [[ -f "$atlas" ]]; then cp "$atlas" "$app/characters/"; fi; done
+
+if [[ $variant == simulator ]]; then
+  codesign --force --sign - "$app" >/dev/null
+elif [[ -n "${JEEPNEY_IOS_IDENTITY:-}" ]]; then
+  [[ -n "${JEEPNEY_IOS_PROFILE:-}" ]] && cp "$JEEPNEY_IOS_PROFILE" "$app/embedded.mobileprovision"
+  entitlements="$work/entitlements.plist"
+  if [[ -n "${JEEPNEY_IOS_PROFILE:-}" ]]; then
+    security cms -D -i "$JEEPNEY_IOS_PROFILE" > "$work/profile.plist"
+    plutil -extract Entitlements xml1 -o "$entitlements" "$work/profile.plist"
+    # A wildcard (team) profile grants "TEAM.*"; the signature must name this app.
+    bundle=$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")
+    team=$(plutil -extract Entitlements.com\\.apple\\.developer\\.team-identifier raw -o - "$work/profile.plist")
+    plutil -replace application-identifier -string "$team.$bundle" "$entitlements"
+    codesign --force --sign "$JEEPNEY_IOS_IDENTITY" --entitlements "$entitlements" "$app" >/dev/null
+  else
+    codesign --force --sign "$JEEPNEY_IOS_IDENTITY" "$app" >/dev/null
+  fi
+fi
+printf '%s\n' "$app"

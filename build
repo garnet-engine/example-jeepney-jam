@@ -1,0 +1,41 @@
+#!/bin/bash
+# Builds Jeepney Jam from the Garnet workspace sources.
+#   ./build [output]        release desktop binary (default /tmp/jeepney-jam)
+#   ./build debug [output]  faster unoptimized build
+#   ./build spec            game specs
+#   ./build metal [output]  Metal renderer build for captures (JEEPNEY_CAPTURE)
+#   ./build tool FILE OUT   unoptimized build of another entry file, such as a lineup
+#   ./build tool-release FILE OUT  optimized build of another entry file, for benchmarks
+#   ./build metal-release [output]  optimized Metal build (to time what a phone runs)
+#   ./build tool-metal FILE OUT    unoptimized Metal build of another entry file
+set -eu
+cd "$(dirname "$0")"
+here="$(pwd)"
+root="$(cd .. && pwd)"
+export CRYSTAL_CACHE_DIR="${CRYSTAL_CACHE_DIR:-${TMPDIR:-/tmp}/jeepney-jam-crystal}"
+path="$(crystal env CRYSTAL_PATH)"
+for shard in "$root"/*/src "$root"/ecs/lib/bisect/src; do path="$path:$shard"; done
+export CRYSTAL_PATH="$path"
+if [[ ! -f "$root/audio/native/build/libgarnet-audio.a" || "$root/audio/native/bridge.c" -nt "$root/audio/native/build/libgarnet-audio.a" ]]; then
+  cmake -S "$root/audio/native" -B "$root/audio/native/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
+  cmake --build "$root/audio/native/build" --parallel 6 >/dev/null
+fi
+cargo build --quiet --locked --release --manifest-path "$root/physics3d/native/Cargo.toml"
+if [[ ! -f "$root/physics/native/build/libgarnet_physics.a" && ! -f "$root/physics/native/build/libgarnet-physics.a" ]]; then
+  cmake -S "$root/physics/native" -B "$root/physics/native/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
+  cmake --build "$root/physics/native/build" --parallel 6 >/dev/null
+fi
+for dep in layout clipper.cr; do
+  if [[ -f "$root/$dep/native/Makefile" ]]; then make -s -C "$root/$dep/native" -j6; fi
+done
+links=(--link-flags=-L/opt/homebrew/lib)
+case "${1:-}" in
+  spec) shift; exec crystal spec "${links[@]}" "${@:-$here/spec}" ;;
+  tool) shift; exec crystal build "$1" "${links[@]}" -o "$2" ;;
+  tool-release) shift; exec crystal build "$1" --release "${links[@]}" -o "$2" ;;
+  tool-metal) shift; exec crystal build "$1" -Dgarnet_metal -Djeepney_metal "${links[@]}" -o "$2" ;;
+  metal) shift; exec crystal build "$here/desktop.cr" -Dgarnet_metal -Djeepney_metal "${links[@]}" -o "${1:-${TMPDIR:-/tmp}/jeepney-jam-metal}" ;;
+  metal-release) shift; exec crystal build "$here/desktop.cr" --release -Dgarnet_metal -Djeepney_metal "${links[@]}" -o "${1:-${TMPDIR:-/tmp}/jeepney-jam-metal}" ;;
+  debug) shift; exec crystal build "$here/desktop.cr" "${links[@]}" -o "${1:-${TMPDIR:-/tmp}/jeepney-jam}" ;;
+  *) exec crystal build "$here/desktop.cr" --release "${links[@]}" -o "${1:-${TMPDIR:-/tmp}/jeepney-jam}" ;;
+esac
