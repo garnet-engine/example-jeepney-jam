@@ -233,7 +233,7 @@ building morphed locals: `./build tool-release tools/characters_bench.cr /tmp/be
 | Clear pickups and drop-offs, a way past traffic | `planner.cr` |
 | Rider replies | `replies.cr` |
 | Ledger, fares and special-fare rules, the dial | `ledger.cr`, `fares.cr`, `dial.cr` |
-| Cel shading (game-authored GLSL) | `toon.glsl`, `road.glsl`, `kit.cr` |
+| Cel shading (game-authored Slang): toon, road, person, hair-card and sky programs sharing the cel ramps | `shaders/*.slang`, `shaders/cel.slang`, `kit.cr` |
 | HUD, stamps | `hud.cr` |
 | The jeepney's cabin: benches, rails, ceiling, driver's area, fare box, signs; the seat layout | `cabin.cr` |
 | 3D comic panels: fares passed hand to hand into the fare box (bottom right), passengers getting on (bottom left) | `panels.cr` |
@@ -242,6 +242,10 @@ building morphed locals: `./build tool-release tools/characters_bench.cr /tmp/be
 | Synthesized sound effects, voices and music | `sounds*.cr` |
 
 Everything is procedural except the character meshes. The cel look is the game's
-own shader, written against the engine's lighting interface for custom fragments
-(`Graphics::LIGHTING_GLSL`). Models carry per-vertex colour, finish and wear, so an
+own shaders, written in Slang against the engine's `garnet.lighting` module and
+compiled for every backend (GL, GLES, Metal, Vulkan). After editing a `.slang`
+file, regenerate the checked-in outputs from the workspace root with
+`scripts/garnet shaders build example-jeepney-jam/shaders`; each program's typed
+parameter struct (such as `Shaders::Toon::ToonParameters`) is generated beside
+it. Models carry per-vertex colour, finish and wear, so an
 intact vehicle, stall or person costs two draws: one toon mesh and one ink shell.
