@@ -137,7 +137,7 @@ module JeepneyJam
     # The dome sits inside the far plane so it never clips; past it the fog
     # has already washed everything to the horizon colour.
     DOME_RADIUS = 300_f32
-    DOME = begin
+    DOME        = begin
       b = MeshBuilder.new
       rings, segments = 14, 32
       (rings + 1).times do |r|
@@ -177,9 +177,10 @@ module JeepneyJam
       end
       direction
     end
-    SUN_DISTANCE = 48_f32
+
+    SUN_DISTANCE =  48_f32
     SUN_RADIUS   = 3.0_f32
-    DISC = begin
+    DISC         = begin
       b = MeshBuilder.new
       n = JeepneyJam.v(0, 0, 1)
       b.vertex(V.new, n, 0.5_f32, 0.5_f32)
@@ -190,8 +191,8 @@ module JeepneyJam
       40.times { |i| b.triangle(0_u32, (i + 1).to_u32, ((i + 1) % 40 + 1).to_u32) }
       b.build
     end
-    SUN_CORE = G::Material3D.new(tint: JeepneyJam.rgb(0xfffbe8), unlit: true, casts_shadow: false, double_sided: true)
-    SUN_RIM  = G::Material3D.new(tint: JeepneyJam.rgb(0xfff0b0), unlit: true, casts_shadow: false, double_sided: true)
+    SUN_CORE  = G::Material3D.new(tint: JeepneyJam.rgb(0xfffbe8), unlit: true, casts_shadow: false, double_sided: true)
+    SUN_RIM   = G::Material3D.new(tint: JeepneyJam.rgb(0xfff0b0), unlit: true, casts_shadow: false, double_sided: true)
     MASK_DARK = G::Material3D.new(tint: Color.new(0_f32, 0_f32, 0_f32, 1_f32), unlit: true, casts_shadow: false, double_sided: true)
     MASK_LIT  = G::Material3D.new(tint: Color.new(1_f32, 1_f32, 1_f32, 1_f32), unlit: true, casts_shadow: false, double_sided: true)
 
@@ -238,7 +239,7 @@ module JeepneyJam
     private def place_dome(eye : V, dt : Float64) : Nil
       @clock = (@clock + dt) % 2000.0
       material = G::Material3D.new(tint: @zenith, texture: Paint.wear_texture, sampler: Paint::SAMPLER, program: Paint::SKY,
-        parameters: StaticArray[@night_amount, @sun_vis, 0_f32, @clock.to_f32], double_sided: true, casts_shadow: false)
+        parameters: Paint.sky_parameters(@night_amount, @sun_vis, @clock.to_f32), double_sided: true, casts_shadow: false)
       draws = [G::Draw3D.new(DOME, Mat.identity.translate(eye.x, eye.y, eye.z), material: material)]
       if (d = @sun_disc) && @sun_vis > 0.25_f32
         at = eye + d * SUN_DISTANCE
@@ -261,7 +262,7 @@ module JeepneyJam
     EYE_BACK  = 8.2_f32
     EYE_UP    = 6.0_f32
     AIM_UP    = 3.4_f32
-    AIM_AHEAD = 12_f32
+    AIM_AHEAD =  12_f32
 
     # Chase camera: raised behind the jeepney, looking ahead down the street.
     def follow(drive : Drive, road : Road, dt : Float64, snap = false) : Nil

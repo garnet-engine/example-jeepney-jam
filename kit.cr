@@ -1,6 +1,7 @@
 require "garnet-ecs"
 require "garnet-scene"
 require "garnet-graphics"
+require "./shaders/*"
 
 # Shared rendering kit: procedural meshes, ink hulls and the game's toon materials.
 module JeepneyJam
@@ -69,8 +70,8 @@ module JeepneyJam
       x1, y1, z1 = max.x, max.y, max.z
       c = [{x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}, {x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}]
       faces = { { {0, 1, 2, 3}, {0, 0, 1}, {x1 - x0, y1 - y0} }, { {4, 5, 6, 7}, {0, 0, -1}, {x1 - x0, y1 - y0} },
-                { {1, 4, 7, 2}, {1, 0, 0}, {z1 - z0, y1 - y0} }, { {5, 0, 3, 6}, {-1, 0, 0}, {z1 - z0, y1 - y0} },
-                { {3, 2, 7, 6}, {0, 1, 0}, {x1 - x0, z1 - z0} }, { {5, 4, 1, 0}, {0, -1, 0}, {x1 - x0, z1 - z0} } }
+               { {1, 4, 7, 2}, {1, 0, 0}, {z1 - z0, y1 - y0} }, { {5, 0, 3, 6}, {-1, 0, 0}, {z1 - z0, y1 - y0} },
+               { {3, 2, 7, 6}, {0, 1, 0}, {x1 - x0, z1 - z0} }, { {5, 4, 1, 0}, {0, -1, 0}, {x1 - x0, z1 - z0} } }
       faces.each do |(face, n, size)|
         points = face.map { |i| corner = c[i]; point(V.new(corner[0], corner[1], corner[2]), transform) }
         normal = direction(JeepneyJam.v(n[0], n[1], n[2]), transform)
@@ -291,9 +292,9 @@ module JeepneyJam
     # their height (`Paint.ink`) so it reads the same at any resolution. It
     # holds out to INK_DISTANCE metres, then thins with distance so far-off
     # vehicles and stalls aren't swamped by their lines.
-    INK_PIXELS   =  2.2_f32
-    INK_DISTANCE = 28_f32
-    INK = G::Material3D.new(tint: Color.new(0.035_f32, 0.025_f32, 0.03_f32, 1_f32), unlit: true, double_sided: false,
+    INK_PIXELS   = 2.2_f32
+    INK_DISTANCE =  28_f32
+    INK          = G::Material3D.new(tint: Color.new(0.035_f32, 0.025_f32, 0.03_f32, 1_f32), unlit: true, double_sided: false,
       casts_shadow: false, outline_pixels: INK_PIXELS, outline_distance: INK_DISTANCE)
 
     # Inner lines, lighter than the silhouettes: contours where one surface
@@ -316,20 +317,33 @@ module JeepneyJam
       frame
     end
 
-    TOON = shader("toon", {{ read_file("#{__DIR__}/toon.glsl") }}, {{ read_file("#{__DIR__}/toon.metal") }}, {{ read_file("#{__DIR__}/toon_core.glsl") }})
-    ROAD = shader("road", {{ read_file("#{__DIR__}/road.glsl") }}, {{ read_file("#{__DIR__}/road.metal") }}, {{ read_file("#{__DIR__}/road_core.glsl") }})
-    PERSON = shader("person", {{ read_file("#{__DIR__}/person.glsl") }}, {{ read_file("#{__DIR__}/person.metal") }}, {{ read_file("#{__DIR__}/person_core.glsl") }})
-    HAIR = shader("hair", {{ read_file("#{__DIR__}/hair.glsl") }}, {{ read_file("#{__DIR__}/hair.metal") }}, {{ read_file("#{__DIR__}/hair_core.glsl") }})
-    SKY = shader("sky", {{ read_file("#{__DIR__}/sky.glsl") }}, {{ read_file("#{__DIR__}/sky.metal") }}, {{ read_file("#{__DIR__}/sky_core.glsl") }})
+    # The game's own shaders, compiled from Slang in shaders/ (`garnet shaders
+    # build shaders`); the cel ramps they share live in shaders/cel.slang.
+    TOON   = G::Fragment3D.new(Shaders::Toon::TOON_FRAGMENT, Shaders::Toon::ToonParameters)
+    ROAD   = G::Fragment3D.new(Shaders::Road::ROAD_FRAGMENT, Shaders::Road::RoadParameters)
+    PERSON = G::Fragment3D.new(Shaders::Person::PERSON_FRAGMENT, Shaders::Person::PersonParameters)
+    HAIR   = G::Fragment3D.new(Shaders::Hair::HAIR_FRAGMENT, Shaders::Hair::HairParameters)
+    SKY    = G::Fragment3D.new(Shaders::Sky::SKY_FRAGMENT, Shaders::Sky::SkyParameters)
 
-    # Splices the shared body into each backend wrapper.
-    def self.shader(name : String, glsl : String, metal : String, core : String) : G::Fragment3D
-      G::Fragment3D.new(glsl: "#version 330 core\n" + G::LIGHTING_GLSL + glsl.sub("#include_core", RAMPS + core),
-        metal: metal.sub("#include_core", RAMPS + core))
+    # TOON parameters: wear 0..1 and finish, or per-vertex paint (rgb albedo,
+    # alpha the (finish * 5 + wear level) / 64 code) when *per_vertex*.
+    def self.toon_parameters(wear : Float32, finish : Finish, per_vertex : Bool = false) : G::ShaderParameters
+      parameters = Shaders::Toon::ToonParameters.new
+      parameters.wear = wear
+      parameters.finish = finish.value
+      parameters.per_vertex = per_vertex
+      G::ShaderParameters.new(parameters)
     end
 
-    # The shared cel-shading ramps (ramp_core.glsl), ahead of every core.
-    RAMPS = {{ read_file("#{__DIR__}/ramp_core.glsl") }} + "\n"
+    # SKY parameters: night amount and sun visibility (0..1) and the clock in
+    # seconds that drifts the clouds.
+    def self.sky_parameters(night : Float32, sun : Float32, clock : Float32) : G::ShaderParameters
+      parameters = Shaders::Sky::SkyParameters.new
+      parameters.night_amount = night
+      parameters.sun_visibility = sun
+      parameters.clock = clock
+      G::ShaderParameters.new(parameters)
+    end
 
     SAMPLER = G::Sampler3D.new(wrap_u: :repeat, wrap_v: :repeat)
 
@@ -365,7 +379,7 @@ module JeepneyJam
     # One toon material for meshes that carry colour, finish and wear per
     # vertex: rgb is the linear albedo, alpha encodes (finish * 5 + wear) / 64.
     UNIFIED = G::Material3D.new(texture: wear_texture, sampler: SAMPLER, program: TOON,
-      parameters: StaticArray[0_f32, 0_f32, 1_f32, 0_f32], double_sided: false)
+      parameters: toon_parameters(0_f32, Finish::Paint, per_vertex: true), double_sided: false)
 
     # The per-vertex encoding of a toon material, or nil for other materials.
     def self.code(material : G::Material3D) : StaticArray(Float32, 4)?
@@ -377,14 +391,12 @@ module JeepneyJam
       @@materials[{hex, finish, level}] ||= begin
         c = JeepneyJam.rgb(hex)
         code = StaticArray[c.red, c.green, c.blue, (finish.value * 5 + level + 0.5_f32) / 64_f32]
-        params = StaticArray[level / 4_f32, finish.value.to_f32, 0_f32, 0_f32]
         material = G::Material3D.new(tint: JeepneyJam.rgb(hex), texture: wear_texture, sampler: SAMPLER, program: TOON,
-          parameters: params, double_sided: false)
+          parameters: toon_parameters(level / 4_f32, finish), double_sided: false)
         @@codes[material] = code
         material
       end
     end
-
 
     # Strength of the atlas height relief on people (1 = the authored millimetres).
     PERSON_BUMP = (ENV["JEEPNEY_PERSON_BUMP"]?.try(&.to_f32?) || 1.5_f32)
@@ -402,8 +414,11 @@ module JeepneyJam
     def self.person(model : String, atlas : G::Texture?) : G::Material3D
       @@people[model] ||= begin
         texture = atlas || NEUTRAL_DETAIL
+        parameters = Shaders::Person::PersonParameters.new
+        parameters.bump_scale = PERSON_BUMP
+        parameters.atlas_width = texture.width.to_f32
         G::Material3D.new(texture: texture, sampler: PERSON_SAMPLER, program: PERSON,
-          parameters: StaticArray[PERSON_BUMP, 0_f32, 0_f32, texture.width.to_f32], double_sided: false)
+          parameters: G::ShaderParameters.new(parameters), double_sided: false)
       end
     end
 
@@ -418,8 +433,10 @@ module JeepneyJam
       @@hair_cards ||= begin
         texture = strands || placeholder_strands
         code_alpha = (Finish::Hair.value * 5 + 0.5_f32) / 64_f32
+        parameters = Shaders::Hair::HairParameters.new
+        parameters.strand_height = texture.height.to_f32
         G::Material3D.new(texture: texture, sampler: HAIR_SAMPLER, program: HAIR, alpha: G::Alpha3D::Cutout,
-          cutoff: 0.5_f32 * code_alpha, parameters: StaticArray[0_f32, 0_f32, 0_f32, texture.height.to_f32],
+          cutoff: 0.5_f32 * code_alpha, parameters: G::ShaderParameters.new(parameters),
           double_sided: true)
       end
     end
@@ -456,12 +473,19 @@ module JeepneyJam
       style = location.road_style
       hw_cm = (location.road_width * 50).round.to_i
       tint = location.road_tint
-      @@roads[{style, hw_cm, tint}] ||= G::Material3D.new(
+      @@roads[{style, hw_cm, tint}] ||= road_material(style, (location.road_width / 2.0).to_f32, tint)
+    end
+
+    private def self.road_material(style : Int32, half_width : Float32, tint : Int32) : G::Material3D
+      parameters = Shaders::Road::RoadParameters.new
+      parameters.style = style
+      parameters.half_width = half_width
+      G::Material3D.new(
         tint: JeepneyJam.rgb(tint),
         texture: wear_texture,
         sampler: SAMPLER,
         program: ROAD,
-        parameters: StaticArray[style.to_f32, (location.road_width / 2.0).to_f32, 0_f32, 0_f32],
+        parameters: G::ShaderParameters.new(parameters),
         double_sided: false,
       )
     end

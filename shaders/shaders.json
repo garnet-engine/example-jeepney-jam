@@ -1,0 +1,5 @@
+{
+  "namespace": "JeepneyJam::Shaders",
+  "crystal": ".",
+  "programs": ["toon.slang", "road.slang", "person.slang", "hair.slang", "sky.slang"]
+}
