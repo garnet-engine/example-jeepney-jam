@@ -140,6 +140,56 @@ jobs:
           path: engine
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
+      # The project's own dependencies, as the test job checks them out.
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/audio
+          ref: main
+          path: audio
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/harfbuzz.cr
+          ref: main
+          path: harfbuzz.cr
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/physics3d
+          ref: main
+          path: physics3d
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/platform-glfw
+          ref: main
+          path: platform-glfw
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/renderer-gl
+          ref: main
+          path: renderer-gl
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/text-harfbuzz
+          ref: main
+          path: text-harfbuzz
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/vector
+          ref: main
+          path: vector
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
       - uses: crystal-lang/install-crystal@v1
         with:
           crystal: 1.19.1
