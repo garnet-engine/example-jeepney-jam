@@ -132,6 +132,14 @@ jobs:
           path: web
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
+      # The project file's iOS target names the engine's host source.
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/engine
+          ref: main
+          path: engine
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
       - uses: crystal-lang/install-crystal@v1
         with:
           crystal: 1.19.1
