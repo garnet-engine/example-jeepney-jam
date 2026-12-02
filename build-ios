@@ -41,7 +41,17 @@ cmake_ios=(-DCMAKE_SYSTEM_NAME=iOS "-DCMAKE_OSX_SYSROOT=$sysroot" -DCMAKE_OSX_AR
 # Native dependencies, each built once per variant.
 gc_source="${GARNET_IOS_GC_SOURCE:-/tmp/bdwgc-v8.2.12}"
 if [[ ! -f "$gc_source/CMakeLists.txt" ]]; then
-  git -c advice.detachedHead=false clone --quiet --depth 1 --branch v8.2.12 https://github.com/ivmai/bdwgc.git "$gc_source"
+  if [[ -n "${GARNET_IOS_GC_SOURCE:-}" ]]; then
+    echo "GARNET_IOS_GC_SOURCE=$gc_source is not a bdwgc source tree" >&2
+    exit 1
+  fi
+  # Clone beside the default location and swap it in, replacing any
+  # incomplete leftover from an interrupted run.
+  partial=$(mktemp -d "$gc_source.XXXXXX")
+  git -c advice.detachedHead=false clone --quiet --depth 1 --branch v8.2.12 https://github.com/ivmai/bdwgc.git "$partial/bdwgc"
+  rm -rf "$gc_source"
+  mv "$partial/bdwgc" "$gc_source"
+  rmdir "$partial"
 fi
 if [[ ! -f "$work/gc/libgc.a" ]]; then
   rm -rf "$work/gc"
@@ -49,6 +59,8 @@ if [[ ! -f "$work/gc/libgc.a" ]]; then
     -Dbuild_cord=OFF -Dbuild_tests=OFF -DBUILD_TESTING=OFF -Denable_docs=OFF --no-warn-unused-cli >/dev/null
   cmake --build "$work/gc" --target gc --parallel 6 >/dev/null
 fi
+# PCRE2 for Crystal's Regex, which the engine reaches (scene data, editor projects).
+"$root/scripts/build-ios-pcre2" "$work/pcre2" "$1"
 if [[ ! -f "$work/audio/libgarnet-audio.a" || "$root/audio/native/bridge.c" -nt "$work/audio/libgarnet-audio.a" ]]; then
   cmake -S "$root/audio/native" -B "$work/audio" "${cmake_ios[@]}" >/dev/null
   cmake --build "$work/audio" --parallel 6 >/dev/null
@@ -79,7 +91,7 @@ rm -rf "$app"
 mkdir -p "$app/characters"
 xcrun --sdk $sdk clang -target $clang_target -fobjc-arc -isysroot "$sysroot" \
   "$work/jeepney-ios.o" "$root/engine/native/ios/host.m" "$here/ios_font.m" \
-  "$work/gc/libgc.a" "$work/audio/libgarnet-audio.a" \
+  "$work/gc/libgc.a" "$work/pcre2/libpcre2-8.a" "$work/audio/libgarnet-audio.a" \
   "$work/physics/libgarnet-physics.a" "$work/physics/vendor/box2d/src/libbox2d.a" "$physics3d" \
   -framework UIKit -framework QuartzCore -framework Metal -framework Foundation -framework CoreGraphics \
   -framework CoreText -framework CoreMotion -framework GameController -framework AVFAudio -framework AVFoundation \

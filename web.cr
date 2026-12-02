@@ -36,7 +36,7 @@ module JeepneyJam
           pause_on_suspend: !autoplay,
         ))
         devices = world.resource(Garnet::Input::Devices)
-        Garnet::Platform::GLFWInput.attach(host.window, devices)
+        input = Garnet::Platform::GLFWInput.new(host.window, devices)
         host.on_focus do |focused|
           devices.focus(focused)
           world.resource(Garnet::Lifecycle).dispatch(focused ? Garnet::HostEvent::Resume : Garnet::HostEvent::Suspend)
@@ -45,7 +45,7 @@ module JeepneyJam
         previous = Time.instant
         Garnet::Web.run do
           host.poll_events
-          Garnet::Platform::GLFWInput.poll_gamepads(host, devices)
+          input.poll_gamepads
           now = Time.instant
           dt = (now - previous).total_seconds.clamp(0.0, 0.1).to_f32
           previous = now
@@ -58,6 +58,7 @@ module JeepneyJam
             tex = renderer.render(frame.drawing, Garnet::Graphics::RenderTarget.new(frame.width, frame.height), samples: 1)
             renderer.present(tex, frame.present_width, frame.present_height)
           end
+          input.sync_cursor
         end
       end
       raise "unreachable"
