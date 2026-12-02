@@ -109,3 +109,57 @@ jobs:
           PKG_CONFIG_PATH: /opt/homebrew/opt/openssl@3/lib/pkgconfig:/opt/homebrew/lib/pkgconfig
         working-directory: example-jeepney-jam
         run: ../.garnet/bin/garnet test --target desktop-gl
+
+  web:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: example-jeepney-jam
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/cli
+          ref: main
+          path: cli
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/web
+          ref: main
+          path: web
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.19.1
+
+      - name: Install the web toolchain
+        run: |
+          brew install cmake emscripten
+          rustup target add wasm32-unknown-emscripten
+
+      - name: Configure access to private garnet-engine shards
+        env:
+          GARNET_SHARDS_TOKEN: ${{ secrets.GARNET_SHARDS_TOKEN }}
+        run: |
+          if [ -n "${GARNET_SHARDS_TOKEN:-}" ]; then
+            git config --global url."https://x-access-token:${GARNET_SHARDS_TOKEN}@github.com/garnet-engine/".insteadOf "https://github.com/garnet-engine/"
+          fi
+
+      - name: Build garnet CLI
+        run: |
+          mkdir -p .garnet/bin
+          crystal build cli/src/main.cr -o .garnet/bin/garnet
+
+      - name: Check the web toolchain
+        run: .garnet/bin/garnet doctor web
+
+      - name: Build for the web
+        working-directory: example-jeepney-jam
+        run: |
+          ../.garnet/bin/garnet build --target web
+          test -s .garnet/build/web-debug/index.wasm
+          test -s .garnet/build/web-debug/index.html
