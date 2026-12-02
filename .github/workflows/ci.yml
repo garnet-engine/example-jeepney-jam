@@ -190,13 +190,12 @@ jobs:
           path: vector
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: crystal-lang/install-crystal@v1
-        with:
-          crystal: 1.19.1
-
-      - name: Install the web toolchain
+      # Homebrew's Crystal links an LLVM with the WebAssembly target; the
+      # install-crystal action's embedded LLVM has none.
+      - name: Install Crystal and the web toolchain
         run: |
-          brew install cmake emscripten
+          brew install crystal cmake emscripten
+          crystal --version
           rustup target add wasm32-unknown-emscripten
 
       - name: Configure access to private garnet-engine shards
