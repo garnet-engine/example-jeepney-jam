@@ -128,7 +128,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: garnet-engine/web
-          ref: main
+          ref: crystal-122
           path: web
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
@@ -190,17 +190,12 @@ jobs:
           path: vector
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      # Homebrew's Crystal links an LLVM with the WebAssembly target (the
-      # install-crystal action's embedded LLVM has none). Pin 1.19.1, the
-      # version the web runtime targets: newer standard libraries change
-      # the WASI event loop it builds on.
+      # Homebrew's Crystal links an LLVM with the WebAssembly target; the
+      # install-crystal action's embedded LLVM has none.
       - name: Install Crystal and the web toolchain
         run: |
-          brew tap-new --no-git garnet/pins
-          brew extract --version=1.19.1 crystal garnet/pins
-          brew install garnet/pins/crystal@1.19.1 cmake emscripten
-          echo "$(brew --prefix garnet/pins/crystal@1.19.1)/bin" >> "$GITHUB_PATH"
-          "$(brew --prefix garnet/pins/crystal@1.19.1)/bin/crystal" --version
+          brew install crystal cmake emscripten
+          crystal --version
           rustup target add wasm32-unknown-emscripten
 
       - name: Configure access to private garnet-engine shards
