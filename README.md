@@ -20,6 +20,23 @@ From this directory, with Crystal, Cargo, CMake and HarfBuzz (Homebrew) installe
 `./build debug` makes a faster unoptimized build. The game reads its character
 models from `assets/characters`, so run the binary from this checkout.
 
+## Play on Windows
+
+From a Visual Studio 2022 x64 Developer Command Prompt (cmd or PowerShell, not
+Git Bash, whose `link.exe` shadows MSVC's when cargo builds physics3d), with
+Crystal 1.19.1, GNU make, Rust (rustup, MSVC toolchain), GLFW 3.4 (`lib-vc2022`
+on `CRYSTAL_LIBRARY_PATH`) and vcpkg's `harfbuzz[core]` (`x64-windows`; `lib`
+on `CRYSTAL_LIBRARY_PATH`, `bin` on `PATH`):
+
+```bat
+garnet build --target desktop-gl
+.garnet\build\desktop-gl-debug\JeepneyJam.exe
+```
+
+`desktop-vulkan` builds the Vulkan renderer instead (with the Vulkan SDK). The
+lettering uses Impact, Arial Black and Arial Bold from `%WINDIR%\Fonts`. Run
+from this checkout, as on macOS.
+
 ## Play in a browser
 
 `garnet build --target web` builds the game for browsers with the engine's

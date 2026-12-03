@@ -3,12 +3,12 @@ require "./plugin"
 
 lib LibGC
   fun expand_hp = GC_expand_hp(bytes : LibC::SizeT) : LibC::Int
-  fun set_free_space_divisor = GC_set_free_space_divisor(value : LibC::ULong)
+  fun set_free_space_divisor = GC_set_free_space_divisor(value : Word)
 end
 
 # Moderate initial heap keeps GC overhead low without reserving excess RSS.
 LibGC.expand_hp(LibC::SizeT.new(160 * 1024 * 1024))
-LibGC.set_free_space_divisor(LibC::ULong.new(3))
+LibGC.set_free_space_divisor(LibGC::Word.new(3))
 
 capture = ENV["JEEPNEY_CAPTURE"]?
 autoplay = ENV["JEEPNEY_AUTOPLAY"]?.try(&.to_f)
