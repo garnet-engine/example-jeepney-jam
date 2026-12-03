@@ -687,6 +687,17 @@ module JeepneyJam
     def initialize(@app : App, @renderer : Renderer, @dir : String)
     end
 
+    # Runs the block with pooled frame targets where the renderer pools
+    # them (OpenGL and Metal). Vulkan renders into retained images, so
+    # there the block runs as is.
+    private def frame_targets(&) : Nil
+      if (renderer = @renderer).responds_to?(:with_frame_targets)
+        renderer.with_frame_targets { yield }
+      else
+        yield
+      end
+    end
+
     @rewind_shot = false
 
     # JEEPNEY_FINISH_BENCH=frames (600 at least): the results screen
@@ -697,7 +708,7 @@ module JeepneyJam
       ({ENV["JEEPNEY_FINISH_BENCH"]?.try(&.to_i?) || 600, 600}.max).times do
         t0 = Time.instant
         wait(Run::STEP)
-        @renderer.with_frame_targets { @renderer.readback(@app.render(W, H)) }
+        frame_targets { @renderer.readback(@app.render(W, H)) }
         times << (Time.instant - t0).total_milliseconds
       end
       times.each_slice(60).with_index { |slice, i| STDOUT.puts "FINISH_BENCH second #{i}: #{(slice.sum / slice.size).round(2)} ms" }
@@ -819,7 +830,7 @@ module JeepneyJam
         s_ms = (t1 - t0).total_milliseconds
         r_ms = 0.0
         if bench && !ENV["JEEPNEY_BENCH_NO_RENDER"]?
-          @renderer.with_frame_targets do
+          frame_targets do
             if ENV["JEEPNEY_BENCH_SYNC"]? || frame % 30 == 0
               @renderer.readback(@app.render(W, H))
             else

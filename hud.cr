@@ -38,7 +38,7 @@ module JeepneyJam
 
   # Fonts and cached glyph runs for comic lettering. Glyphs a face lacks,
   # such as the peso sign in Impact, fall back to a bold face that has them.
-  # macOS shapes system font files with HarfBuzz; iOS uses Core Text faces
+  # macOS and Windows shape system font files with HarfBuzz; iOS uses Core Text faces
   # by PostScript name (see ios_font.cr).
   class Lettering
     {% if flag?(:ios) %}
@@ -54,6 +54,15 @@ module JeepneyJam
         bold:     ["/fonts/Anton-Regular.ttf", "/fonts/ArchivoBlack-Regular.ttf"],
         heavy:    ["/fonts/ArchivoBlack-Regular.ttf", "/fonts/Anton-Regular.ttf"],
         fallback: ["/fonts/Anton-Regular.ttf"],
+      }
+    {% elsif flag?(:win32) %}
+      # The same faces from the Windows Fonts folder: Impact, Arial Black
+      # and Arial Bold.
+      WINDOWS_FONTS = Path.windows(ENV["WINDIR"]? || ENV["SystemRoot"]? || "C:\\Windows").join("Fonts")
+      FACES         = {
+        bold:     [(WINDOWS_FONTS / "impact.ttf").to_s, (WINDOWS_FONTS / "ariblk.ttf").to_s],
+        heavy:    [(WINDOWS_FONTS / "ariblk.ttf").to_s, (WINDOWS_FONTS / "impact.ttf").to_s],
+        fallback: [(WINDOWS_FONTS / "arialbd.ttf").to_s],
       }
     {% else %}
       FACES = {

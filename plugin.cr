@@ -6,6 +6,8 @@ require "./app"
 module JeepneyJam
   {% if flag?(:garnet_metal) || flag?(:garnet_backend_metal) || flag?(:jeepney_metal) || flag?(:ios) %}
     alias Renderer = Garnet::Metal::Renderer
+  {% elsif flag?(:garnet_vulkan) || flag?(:garnet_backend_vulkan) %}
+    alias Renderer = Garnet::Vulkan::Renderer
   {% else %}
     alias Renderer = Garnet::OpenGL::Renderer
   {% end %}
