@@ -76,6 +76,16 @@
       "link": [
         "ios_font.m"
       ]
+    },
+    "web": {
+      "platform": "web",
+      "backend": "gl",
+      "entry": "web.cr",
+      "title": "Jeepney Jam",
+      "preload": [
+        "assets/characters@/assets/characters",
+        "web/fonts@/fonts"
+      ]
     }
   },
   "default_target": "desktop-gl"

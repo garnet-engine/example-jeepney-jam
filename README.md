@@ -22,13 +22,15 @@ models from `assets/characters`, so run the binary from this checkout.
 
 ## Play in a browser
 
-`./build-web` builds the game for browsers with the engine's `web/build-game`
-(see [web/README.md](../../../web/README.md)). It needs Crystal, Emscripten
-(`brew install emscripten`), CMake, Rust and curl.
+`garnet build --target web` builds the game for browsers with the engine's
+`web` package (see [web/README.md](../web/README.md)). The `web` target in
+`garnet.project.json` names the entry (`web.cr`) and the files bundled into
+the page. It needs Crystal, Emscripten (`brew install emscripten`), CMake,
+Rust and curl; `garnet doctor web` checks them.
 
 ```sh
-./build-web                                         # optimized build to /tmp/jeepney-jam-web
-python3 -m http.server -d /tmp/jeepney-jam-web 8000 # then open http://localhost:8000
+garnet build --target web --release        # into .garnet/build/web-release
+python3 -m http.server -d .garnet/build/web-release 8000 # then open http://localhost:8000
 ```
 
 Controls are the same as on the desktop. The web build uses the OFL fonts in

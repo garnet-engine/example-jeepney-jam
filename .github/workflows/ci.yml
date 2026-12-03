@@ -109,3 +109,137 @@ jobs:
           PKG_CONFIG_PATH: /opt/homebrew/opt/openssl@3/lib/pkgconfig:/opt/homebrew/lib/pkgconfig
         working-directory: example-jeepney-jam
         run: ../.garnet/bin/garnet test --target desktop-gl
+
+  web:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: example-jeepney-jam
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/cli
+          ref: main
+          path: cli
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/web
+          ref: main
+          path: web
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      # The project file's iOS target names the engine's host source.
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/engine
+          ref: main
+          path: engine
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      # The project's own dependencies, as the test job checks them out.
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/audio
+          ref: main
+          path: audio
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/harfbuzz.cr
+          ref: main
+          path: harfbuzz.cr
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/physics3d
+          ref: main
+          path: physics3d
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/platform-glfw
+          ref: main
+          path: platform-glfw
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/renderer-gl
+          ref: main
+          path: renderer-gl
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/text-harfbuzz
+          ref: main
+          path: text-harfbuzz
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: garnet-engine/vector
+          ref: main
+          path: vector
+          token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
+
+      # Bootstraps the pinned compiler below and builds the cli.
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.19.1
+
+      - name: Install the web toolchain
+        run: |
+          brew install llvm@22 cmake emscripten bdw-gc pcre2 libyaml
+          rustup target add wasm32-unknown-emscripten
+
+      # Web builds are pinned to Crystal 1.19.1, the version the web runtime
+      # targets, built against Homebrew's LLVM, which has the WebAssembly
+      # target (the release builds' embedded LLVM has none).
+      - name: Cache Crystal 1.19.1 for WebAssembly
+        id: crystal-wasm
+        uses: actions/cache@v4
+        with:
+          path: crystal-wasm
+          key: crystal-1.19.1-llvm22-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Build Crystal 1.19.1 for WebAssembly
+        if: steps.crystal-wasm.outputs.cache-hit != 'true'
+        run: |
+          git clone --quiet --depth 1 --branch 1.19.1 https://github.com/crystal-lang/crystal.git crystal-wasm
+          make -C crystal-wasm crystal release=1 LLVM_CONFIG="$(brew --prefix llvm@22)/bin/llvm-config"
+
+      - name: Configure access to private garnet-engine shards
+        env:
+          GARNET_SHARDS_TOKEN: ${{ secrets.GARNET_SHARDS_TOKEN }}
+        run: |
+          if [ -n "${GARNET_SHARDS_TOKEN:-}" ]; then
+            git config --global url."https://x-access-token:${GARNET_SHARDS_TOKEN}@github.com/garnet-engine/".insteadOf "https://github.com/garnet-engine/"
+          fi
+
+      - name: Build garnet CLI
+        run: |
+          mkdir -p .garnet/bin
+          crystal build cli/src/main.cr -o .garnet/bin/garnet
+
+      - name: Use the WebAssembly-capable Crystal
+        run: |
+          echo "$GITHUB_WORKSPACE/crystal-wasm/bin" >> "$GITHUB_PATH"
+          crystal-wasm/bin/crystal --version
+
+      - name: Check the web toolchain
+        run: .garnet/bin/garnet doctor web
+
+      - name: Build for the web
+        working-directory: example-jeepney-jam
+        run: |
+          ../.garnet/bin/garnet build --target web
+          test -s .garnet/build/web-debug/index.wasm
+          test -s .garnet/build/web-debug/index.html
