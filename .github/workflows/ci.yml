@@ -17,74 +17,74 @@ jobs:
       LIBRARY_PATH: /opt/homebrew/lib
       PKG_CONFIG_PATH: /opt/homebrew/opt/openssl@3/lib/pkgconfig:/opt/homebrew/lib/pkgconfig
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: example-jeepney-jam
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/cli
           ref: main
           path: cli
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/audio
           ref: main
           path: audio
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/engine
           ref: main
           path: engine
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/harfbuzz.cr
           ref: main
           path: harfbuzz.cr
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/physics3d
           ref: main
           path: physics3d
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/platform-glfw
           ref: main
           path: platform-glfw
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/renderer-gl
           ref: main
           path: renderer-gl
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/text-harfbuzz
           ref: main
           path: text-harfbuzz
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/vector
           ref: main
           path: vector
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: crystal-lang/install-crystal@v1
+      - uses: crystal-lang/install-crystal@47f17b5ecff0cc09e96fa95f5220311329bf4bc8 # v1.10.0
         with:
           crystal: 1.19.1
 
@@ -114,18 +114,18 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: example-jeepney-jam
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/cli
           ref: main
           path: cli
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/web
           ref: main
@@ -133,7 +133,7 @@ jobs:
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
       # The project file's iOS target names the engine's host source.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/engine
           ref: main
@@ -141,49 +141,49 @@ jobs:
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
       # The project's own dependencies, as the test job checks them out.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/audio
           ref: main
           path: audio
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/harfbuzz.cr
           ref: main
           path: harfbuzz.cr
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/physics3d
           ref: main
           path: physics3d
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/platform-glfw
           ref: main
           path: platform-glfw
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/renderer-gl
           ref: main
           path: renderer-gl
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/text-harfbuzz
           ref: main
           path: text-harfbuzz
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/vector
           ref: main
@@ -191,7 +191,7 @@ jobs:
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
       # Bootstraps the pinned compiler below and builds the cli.
-      - uses: crystal-lang/install-crystal@v1
+      - uses: crystal-lang/install-crystal@47f17b5ecff0cc09e96fa95f5220311329bf4bc8 # v1.10.0
         with:
           crystal: 1.19.1
 
@@ -205,7 +205,7 @@ jobs:
       # target (the release builds' embedded LLVM has none).
       - name: Cache Crystal 1.19.1 for WebAssembly
         id: crystal-wasm
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: crystal-wasm
           key: crystal-1.19.1-llvm22-${{ runner.os }}-${{ runner.arch }}
@@ -256,92 +256,92 @@ jobs:
       MESA_VERSION: "26.3.1"
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg-cache
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: example-jeepney-jam
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/cli
           ref: main
           path: cli
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/audio
           ref: main
           path: audio
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/engine
           ref: main
           path: engine
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/harfbuzz.cr
           ref: main
           path: harfbuzz.cr
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/physics3d
           ref: main
           path: physics3d
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/platform-glfw
           ref: main
           path: platform-glfw
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/platform-glfw-vulkan
           ref: main
           path: platform-glfw-vulkan
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/renderer-gl
           ref: main
           path: renderer-gl
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/text-harfbuzz
           ref: main
           path: text-harfbuzz
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: garnet-engine/vector
           ref: main
           path: vector
           token: ${{ secrets.GARNET_SHARDS_TOKEN || github.token }}
 
-      - uses: crystal-lang/install-crystal@v1
+      - uses: crystal-lang/install-crystal@47f17b5ecff0cc09e96fa95f5220311329bf4bc8 # v1.10.0
         with:
           crystal: 1.19.1
 
       # MSVC, CMake and GNU make build the natives (`cmake -P` scripts and
       # make + cl Makefiles).
-      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
 
       - name: Install GNU make
         run: choco install make --no-progress -y
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: vcpkg-cache
           key: vcpkg-x64-windows-harfbuzz-core-fribidi-libunibreak-${{ github.run_id }}
@@ -359,7 +359,7 @@ jobs:
       # VULKAN_SDK points vulkan.cr at vulkan-1.lib; the runtime provides
       # the loader, vulkan-1.dll.
       - name: Install the Vulkan SDK
-        uses: jakoch/install-vulkan-sdk-action@v1
+        uses: jakoch/install-vulkan-sdk-action@7fe84289ddbf750f7eff9f8e4588e600e1dd06c8 # v1.8.1
         with:
           vulkan_version: 1.4.321.1
           install_runtime: true
@@ -460,7 +460,7 @@ jobs:
           timeout 600 "$out/JeepneyJam.exe"
           test -s shots-vulkan/frame-00120.png
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: jeepney-jam-windows
