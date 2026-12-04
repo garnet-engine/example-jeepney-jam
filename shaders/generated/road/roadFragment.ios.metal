@@ -69,6 +69,8 @@ struct Draw3D_std140
     float4 sceneDepthParams;
     _Array_std140_vector_float_4_15 cascadeShadow;
     _Array_std140_vector_float_4_2 sceneEnv;
+    float4 lightmap;
+    float4 lightmapRect;
 };
 
 struct RoadParameters_std140
@@ -744,7 +746,7 @@ fragment roadFragment_out roadFragment(roadFragment_in in [[stage_in]], constant
                         {
                             break;
                         }
-                        if ((_5144.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_5248 + (float2(float(_5118), float(_5116)) * _5172))).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
+                        if ((_5144.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_5248 + (float2(float(_5118), float(_5116)) * _5172)), level(0.0)).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
                         {
                             _5119 = 1.0;
                         }

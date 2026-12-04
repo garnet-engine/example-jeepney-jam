@@ -74,6 +74,8 @@ struct Draw3D_std140
     float4 sceneDepthParams;
     _Array_std140_vector_float_4_15 cascadeShadow;
     _Array_std140_vector_float_4_2 sceneEnv;
+    float4 lightmap;
+    float4 lightmapRect;
 };
 
 struct hairFragment_out
@@ -270,7 +272,7 @@ fragment hairFragment_out hairFragment(hairFragment_in in [[stage_in]], constant
                         {
                             break;
                         }
-                        if ((_1208.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_1312 + (float2(float(_1182), float(_1180)) * _1236))).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
+                        if ((_1208.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_1312 + (float2(float(_1182), float(_1180)) * _1236)), level(0.0)).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
                         {
                             _1183 = 1.0;
                         }

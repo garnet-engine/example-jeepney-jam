@@ -75,6 +75,8 @@ struct Draw3D_std140
     float4 sceneDepthParams;
     _Array_std140_vector_float_4_15 cascadeShadow;
     _Array_std140_vector_float_4_2 sceneEnv;
+    float4 lightmap;
+    float4 lightmapRect;
 };
 
 struct personFragment_out
@@ -298,7 +300,7 @@ fragment personFragment_out personFragment(personFragment_in in [[stage_in]], co
                             {
                                 break;
                             }
-                            if ((_1568.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_1672 + (float2(float(_1542), float(_1540)) * _1596))).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
+                            if ((_1568.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_1672 + (float2(float(_1542), float(_1540)) * _1596)), level(0.0)).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
                             {
                                 _1543 = 1.0;
                             }
@@ -411,7 +413,7 @@ fragment personFragment_out personFragment(personFragment_in in [[stage_in]], co
                             {
                                 break;
                             }
-                            if ((_1397.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_1501 + (float2(float(_1371), float(_1369)) * _1425))).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
+                            if ((_1397.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_1501 + (float2(float(_1371), float(_1369)) * _1425)), level(0.0)).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
                             {
                                 _1372 = 1.0;
                             }

@@ -66,6 +66,8 @@ layout(std140) uniform garnet_block2
     vec4 sceneDepthParams;
     _Array_std140_vector_float_4_15 cascadeShadow;
     _Array_std140_vector_float_4_2 sceneEnv;
+    vec4 lightmap;
+    vec4 lightmapRect;
 } draw;
 
 layout(std140) uniform garnet_block9
@@ -737,7 +739,7 @@ void main()
                         {
                             break;
                         }
-                        if ((_5144.z - draw.shadow.x) > dot(texture(garnet_sampler1, _5248 + (vec2(float(_5118), float(_5116)) * _5172)).xyz, vec3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
+                        if ((_5144.z - draw.shadow.x) > dot(textureLod(garnet_sampler1, _5248 + (vec2(float(_5118), float(_5116)) * _5172), 0.0).xyz, vec3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
                         {
                             _5119 = 1.0;
                         }
