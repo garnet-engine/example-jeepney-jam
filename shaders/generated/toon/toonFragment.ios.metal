@@ -76,6 +76,8 @@ struct Draw3D_std140
     float4 sceneDepthParams;
     _Array_std140_vector_float_4_15 cascadeShadow;
     _Array_std140_vector_float_4_2 sceneEnv;
+    float4 lightmap;
+    float4 lightmapRect;
 };
 
 struct toonFragment_out
@@ -560,7 +562,7 @@ fragment toonFragment_out toonFragment(toonFragment_in in [[stage_in]], constant
                         {
                             break;
                         }
-                        if ((_2624.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_2728 + (float2(float(_2598), float(_2596)) * _2652))).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
+                        if ((_2624.z - draw.shadow.x) > dot(shadowImage.sample(shadowImageSmplr, (_2728 + (float2(float(_2598), float(_2596)) * _2652)), level(0.0)).xyz, float3(1.0, 0.0039215688593685626983642578125, 1.5378700481960549950599670410156e-05)))
                         {
                             _2599 = 1.0;
                         }
